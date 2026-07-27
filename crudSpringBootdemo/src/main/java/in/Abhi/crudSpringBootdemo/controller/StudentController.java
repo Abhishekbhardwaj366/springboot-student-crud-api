@@ -1,5 +1,9 @@
 package in.Abhi.crudSpringBootdemo.controller;
 
+import in.Abhi.crudSpringBootdemo.dto.CreateStudentRequestDto;
+import in.Abhi.crudSpringBootdemo.dto.CreateStudentRespDto;
+import in.Abhi.crudSpringBootdemo.dto.UpdateStudentRequestDto;
+import in.Abhi.crudSpringBootdemo.dto.UpdateStudentResponseDto;
 import in.Abhi.crudSpringBootdemo.entity.Student;
 import in.Abhi.crudSpringBootdemo.service.StudentService;
 import org.springframework.http.HttpStatus;
@@ -17,8 +21,9 @@ public class StudentController {
         this.studentService=studentService;
     }
     @PostMapping
-    public ResponseEntity<Student> createStudent(@RequestBody Student student){
-      Student createdStudent = studentService.createStudent(student);
+    public ResponseEntity<CreateStudentRespDto> createStudent(
+            @RequestBody CreateStudentRequestDto studentRequestDto){
+      CreateStudentRespDto createdStudent = studentService.createStudent(studentRequestDto);
 
        return ResponseEntity
                .status(HttpStatus.CREATED)
@@ -49,8 +54,9 @@ public class StudentController {
     }
 
     @PutMapping("/update/{id}")
-    public  ResponseEntity<Student>updateStudent(@PathVariable Long id, @RequestBody Student studentReq){
-        Student studentResp=studentService.updateStudent(id, studentReq);
+    public  ResponseEntity<UpdateStudentResponseDto>updateStudent(@PathVariable Long id, @RequestBody UpdateStudentRequestDto studentReq){
+        UpdateStudentResponseDto studentResp=
+                studentService.updateStudent(id, studentReq);
         if(studentResp == null){
             return  ResponseEntity.notFound().build();
         }

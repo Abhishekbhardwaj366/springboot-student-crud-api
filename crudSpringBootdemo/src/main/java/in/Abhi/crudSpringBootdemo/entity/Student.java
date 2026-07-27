@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import java.time.LocalDateTime;
+
 @Entity
 public class Student {
     @Id
@@ -18,6 +20,9 @@ public class Student {
     private  String subject;
     private  Boolean deleted;
 
+    private LocalDateTime createdAt;
+    private  LocalDateTime updatedAt;
+
     public Boolean getDeleted() {
         return deleted;
     }
@@ -30,6 +35,7 @@ public class Student {
 
     public long getId() {
         return id;
+
     }
 
     public void setId(long id) {
@@ -74,5 +80,21 @@ public class Student {
 
     public void setSubject(String subject) {
         this.subject = subject;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

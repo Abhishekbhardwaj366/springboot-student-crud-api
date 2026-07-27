@@ -1,10 +1,14 @@
 package in.Abhi.crudSpringBootdemo.service;
 
+import in.Abhi.crudSpringBootdemo.dto.CreateStudentRequestDto;
+import in.Abhi.crudSpringBootdemo.dto.CreateStudentRespDto;
+import in.Abhi.crudSpringBootdemo.dto.UpdateStudentRequestDto;
+import in.Abhi.crudSpringBootdemo.dto.UpdateStudentResponseDto;
 import in.Abhi.crudSpringBootdemo.entity.Student;
 import in.Abhi.crudSpringBootdemo.repository.StudentRepository;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,14 +19,11 @@ public class StudentService {
 
         this.studentRepository=studentRepository;
     }
-    public Student createStudent(Student studentReq){
-        studentReq.setDeleted(false);
-        //business logic
-        //store to db
+    public CreateStudentRespDto createStudent(CreateStudentRequestDto studentReqDto){
+      Student student= mapToentity(studentReqDto);
+       Student studentResp= studentRepository.save(student);
+       return  mapToDto(studentResp);
 
-       Student studentResp = studentRepository.save(studentReq);
-
-       return  studentResp;
     }
     public  Student getStudent(Long id){
      Optional<Student> studentResp = studentRepository.findByIdAndDeletedFalse(id);
@@ -37,8 +38,9 @@ public class StudentService {
        return studentList;
     }
 
-    public  Student updateStudent(Long id,Student studentReq){
-        Optional<Student> exsistingStudent= studentRepository.findByIdAndDeletedFalse(id);
+    public UpdateStudentResponseDto updateStudent(Long id, UpdateStudentRequestDto studentReq){
+        Optional<Student> exsistingStudent=
+                studentRepository.findByIdAndDeletedFalse(id);
         if(exsistingStudent.isEmpty()){
             return null;
         }
@@ -49,10 +51,12 @@ public class StudentService {
         studentToSave.setAge(studentReq.getAge());
         studentToSave.setSubject(studentReq.getSubject());
         studentToSave.setRollNo(studentReq.getRollNo());;
-        studentToSave.setEmail(studentReq.getEmail());
-        studentToSave.setDeleted(false);
 
-       return studentRepository.save(studentToSave);
+        studentToSave.setDeleted(false);
+        studentToSave.setUpdatedAt(LocalDateTime.now());
+
+       Student savedStudent = studentRepository.save(studentToSave);
+       return  mapToUpdateDto(savedStudent);
     }
     public  Boolean deleteStudent(Long id){
         Boolean isStudent= studentRepository.existsById(id);
@@ -71,6 +75,46 @@ public class StudentService {
        studentToSave.setDeleted(true);
        studentRepository.save(studentToSave);
        return  true;
+    }
+    private Student mapToentity(CreateStudentRequestDto studentRequestDto){
+        Student student=new Student();
+        student.setName(studentRequestDto.getName());
+        student.setEmail(studentRequestDto.getEmail());
+        student.setAge(studentRequestDto.getAge());
+        student.setRollNo(studentRequestDto.getRollNo());
+        student.setSubject(studentRequestDto.getSubject());
+        student.setCreatedAt(LocalDateTime.now());
+        student.setUpdatedAt(LocalDateTime.now());
+        student.setDeleted(false);
+        return student;
+    }
+    private CreateStudentRespDto mapToDto(Student student){
+        CreateStudentRespDto reponseDto=new CreateStudentRespDto();
+        reponseDto.setId(student.getId());
+        reponseDto.setName(student.getName());
+        reponseDto.setAge(student.getAge());
+        reponseDto.setEmail(student.getEmail());
+        reponseDto.setSubject(student.getSubject());
+        reponseDto.setRollNo(student.getRollNo());
+        reponseDto.setMessage("student saved successfully");
+        reponseDto.setCreatedAt(student.getCreatedAt());
+        reponseDto.setUpdatedAt(student.getUpdatedAt());
+
+        return  reponseDto;
+
+
+    }
+    private UpdateStudentResponseDto mapToUpdateDto(Student student){
+        UpdateStudentResponseDto  reponseDto=new UpdateStudentResponseDto();
+
+        reponseDto.setId(student.getId());
+        reponseDto.setName(student.getName());
+        reponseDto.setAge(student.getAge());
+        reponseDto.setSubject(student.getSubject());
+        reponseDto.setEmail(student.getEmail());
+        reponseDto.setMessage("student updated successfully");
+        reponseDto.setUpdatedAt(student.getUpdatedAt());
+        return reponseDto;
     }
 
 }
