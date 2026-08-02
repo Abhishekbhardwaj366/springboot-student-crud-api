@@ -5,6 +5,8 @@ import in.Abhi.crudSpringBootdemo.dto.CreateStudentRespDto;
 import in.Abhi.crudSpringBootdemo.dto.UpdateStudentRequestDto;
 import in.Abhi.crudSpringBootdemo.dto.UpdateStudentResponseDto;
 import in.Abhi.crudSpringBootdemo.entity.Student;
+import in.Abhi.crudSpringBootdemo.exception.DuplicateResourceException;
+import in.Abhi.crudSpringBootdemo.exception.ResourceNotFoundException;
 import in.Abhi.crudSpringBootdemo.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
@@ -21,21 +23,28 @@ public class StudentService {
     }
     public CreateStudentRespDto createStudent(CreateStudentRequestDto studentReqDto){
       Student student= mapToentity(studentReqDto);
+
+      if(emailExists(student)){
+          throw new DuplicateResourceException( student.getEmail() + "  EmailId already exists");
+      }
        Student studentResp= studentRepository.save(student);
        return  mapToDto(studentResp);
 
     }
-    public  Student getStudent(Long id){
-     Optional<Student> studentResp = studentRepository.findByIdAndDeletedFalse(id);
+    public  CreateStudentRespDto getStudent(Long id){
+     Student studentResp = studentRepository
+             .findById(id)
+             .orElseThrow(()->new ResourceNotFoundException("Student with id "+ id + " not found"));
 
-     if(studentResp.isPresent()){
-         return studentResp.get();
-     }
-     return null;
+     return  mapToDto(studentResp);
     }
-    public List<Student> getAllStudent(){
+    public List<CreateStudentRespDto> getAllStudent(){
        List<Student>studentList= studentRepository.findByDeletedIsFalse();
-       return studentList;
+
+
+       return studentList.stream()
+               .map(this::mapToDto)
+               .toList();
     }
 
     public UpdateStudentResponseDto updateStudent(Long id, UpdateStudentRequestDto studentReq){
@@ -110,11 +119,16 @@ public class StudentService {
         reponseDto.setId(student.getId());
         reponseDto.setName(student.getName());
         reponseDto.setAge(student.getAge());
+        reponseDto.setRollNo(student.getRollNo());
         reponseDto.setSubject(student.getSubject());
         reponseDto.setEmail(student.getEmail());
         reponseDto.setMessage("student updated successfully");
         reponseDto.setUpdatedAt(student.getUpdatedAt());
         return reponseDto;
+    }
+
+    private  boolean emailExists(Student student){
+       return studentRepository.existByEmail(student.getEmail());
     }
 
 }
